@@ -349,6 +349,10 @@ button:focus-visible {
   font-size: 1.25rem;
   font-weight: 650;
 }
+.exp-logo:has(img) {
+  background: #ffffff; /* logos are drawn for a white tile */
+  box-shadow: 0 0 0 1px var(--global-divider-color);
+}
 .exp-logo img {
   display: block;
   width: 100%;

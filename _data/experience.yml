@@ -6,6 +6,9 @@
 - position: Humanoid Robot AI Engineer
   company: WIRobotics
   url: https://www.wirobotics.com/
+  logo: wirobotics.png
+  location: Seoul, South Korea
+  start_date: Dec 2026
   end_date: Present
   summary: Reinforcement learning and robot simulation for humanoid robots.
 
