@@ -17,7 +17,7 @@ keywords: Joong-Gil Kim, robotics, reinforcement learning, robot simulation, sim
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: favicon.png # favicon: image in /assets/img/ (or an emoji, e.g. ⚛️)
 
-url: https://jkkim-irim.github.io # the base hostname & protocol for your site
+url: https://kjg97.github.io # the base hostname & protocol for your site
 baseurl: "" # the subpath of your site, e.g. /blog/. Leave blank for root (user/organization page)
 last_updated: false # set to true if you want to display last updated in the footer
 impressum_path: # set to path to include impressum link in the footer, use the same path as permalink in a page, helps to conform with EU GDPR
@@ -99,7 +99,7 @@ max_width: 930px
 # see https://schema.org/docs/faq.html for more information
 serve_og_meta: true # Include Open Graph meta tags in the HTML head
 serve_schema_org: false # Include Schema.org in the HTML head
-og_image: https://jkkim-irim.github.io/assets/img/prof_pic_cards.png # site-wide social-share preview image (absolute URL for scrapers)
+og_image: https://kjg97.github.io/assets/img/prof_pic_cards.png # site-wide social-share preview image (absolute URL for scrapers)
 
 # -----------------------------------------------------------------------------
 # Analytics and search engine verification
