@@ -4,7 +4,8 @@
 <!-- Security: Content Security Policy -->
 {% comment %}
   LOCAL OVERRIDE of al_folio_core 1.0.11 _includes/head.liquid.
-  Only the CSP below is changed from the gem default: added `worker-src blob:`
+  Changed from the gem default: site.css is loaded after main.css, the Google Fonts
+  link is gone (the site uses the system font), and the CSP below adds `worker-src blob:`
   and `'wasm-unsafe-eval' blob:` to script-src so the ALLEX hand's Draco decoder
   (a blob Web Worker running WASM) is allowed. Everything else is verbatim.
   If al_folio_core is upgraded, re-sync this file with the gem's head.liquid.
@@ -53,12 +54,6 @@
 {% if site.plugins contains 'al_icons' %}
   {% include plugins/al_icons_styles.liquid %}
 {% endif %}
-<link
-  defer
-  rel="stylesheet"
-  type="text/css"
-  href="{{ site.third_party_libraries.google_fonts.url.fonts }}"
->
 
 <!-- Code Syntax Highlighting -->
 <link
@@ -94,6 +89,7 @@
 {% if page.layout == 'cv' and site.plugins contains 'al_folio_cv' and site.al_folio.features.cv.enabled != false %}
   <link rel="stylesheet" href="{{ '/assets/css/al-folio-cv.css' | relative_url | bust_file_cache }}">
 {% endif %}
+<link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url | bust_file_cache }}">
 <link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
 
 {% if site.enable_darkmode %}

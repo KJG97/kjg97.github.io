@@ -1,0 +1,41 @@
+{% comment %}
+  LOCAL OVERRIDE of al_folio_core 1.0.11 _includes/header.liquid.
+  The site is one page, so the nav links to its sections instead of listing pages.
+  There is no hamburger menu: on small screens the home page shows the section
+  links and the other pages show the name (the way back home).
+  #search-toggle, #light-toggle and #progress are the theme's own hooks.
+{% endcomment %}
+{% assign home = '/' | relative_url %}
+<header>
+  <nav id="navbar" class="site-nav{% if page.permalink == '/' %} site-nav-home{% endif %}" aria-label="Main">
+    <div class="site-nav-inner">
+      <a class="site-nav-name" href="{{ home }}">{{ site.title }}</a>
+      <div class="site-nav-links">
+        <a href="{{ home }}#publications">Publications</a>
+        <a href="{{ home }}#experience">Experience</a>
+        <a href="{{ home }}#projects">Projects</a>
+      </div>
+      <div class="site-nav-tools">
+        {% if site.search_enabled %}
+          <button id="search-toggle" type="button" title="Search (Ctrl K)" aria-label="Open search">
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </button>
+        {% endif %}
+        {% if site.enable_darkmode %}
+          <button id="light-toggle" type="button" title="Change theme" aria-label="Change color theme">
+            <i class="fa-half-sun-moon" id="light-toggle-system"></i>
+            <i class="fa-solid fa-moon" id="light-toggle-dark"></i>
+            <i class="fa-solid fa-sun" id="light-toggle-light"></i>
+          </button>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+  {% if site.enable_progressbar %}
+    <progress id="progress" value="0">
+      <div class="progress-container">
+        <span class="progress-bar"></span>
+      </div>
+    </progress>
+  {% endif %}
+</header>

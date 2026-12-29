@@ -3,6 +3,12 @@
 # fields (e.g. logo) don't clash with the RenderCV schema used by the /cv/ page.
 # Order top-to-bottom = display order (put most recent first).
 
+- position: Humanoid Robot AI Engineer
+  company: WIRobotics
+  url: https://www.wirobotics.com/
+  end_date: Present
+  summary: Reinforcement learning and robot simulation for humanoid robots.
+
 - position: Research Intern
   company: Neuromeka
   url: https://www.neuromeka.com/

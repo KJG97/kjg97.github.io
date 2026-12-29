@@ -2,7 +2,7 @@
 layout: about
 title: about
 permalink: /
-subtitle: Master Student · Korea University of Technology and Education
+subtitle: Humanoid Robot AI Engineer · Reinforcement Learning & Robot Simulation
 
 profile:
   align: left
@@ -13,8 +13,8 @@ profile:
 # by the single-page layout in _layouts/about.liquid.
 ---
 
-Hello! I'm a Master's student at Korea University of Technology and Education (KOREATECH), advised by [Prof. Yong-Jae Kim](https://www.linkedin.com/in/yong-jae-kim-1398613b/) in the IRIM Lab. I received my B.S. in Mechatronics Engineering.
+Hello! I'm a Humanoid Robot AI Engineer at [WIRobotics](https://www.wirobotics.com/). I received my M.S. in Electronic Engineering from Korea University of Technology and Education (KOREATECH), advised by [Prof. Yong-Jae Kim](https://www.linkedin.com/in/yong-jae-kim-1398613b/) in the IRIM Lab. I also hold a B.S. in Mechatronics Engineering from KOREATECH.
 
-My research focuses on Robotics, Reinforcement Learning, High-fidelity Simulation, and Sim-to-real transfer. I am particularly interested in training robots to learn control policies in simulation and reliably deploy them on real hardware.
+I work on reinforcement learning and robot simulation, with a focus on high-fidelity physics and sim-to-real transfer. I am particularly interested in training robots to learn control policies in simulation and reliably deploying them on real hardware.
 
 Feel free to reach out through any of the links below.

@@ -188,7 +188,7 @@ async function initWalker(canvas) {
     });
 
     // ---- cursor tracking (x and y, NDC) ----
-    const pointer = { x: 0, y: 0 };
+    const pointer = { x: 0.9, y: 0 }; // wait at the right edge, clear of the text, until the cursor moves
     window.addEventListener('pointermove', (e) => {
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
         pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);

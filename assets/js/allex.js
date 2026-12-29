@@ -148,7 +148,9 @@ async function initHand(canvas) {
 
     // ---- cursor tracking ----
     const pointer = { x: 0, y: 0 };
+    follow.visible = false; // no cursor position yet; at the default (0, 0) the hand would cover the page
     window.addEventListener('pointermove', (e) => {
+        follow.visible = true;
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
         pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
     });
@@ -200,7 +202,7 @@ async function initHand(canvas) {
 
         // 3. eased cursor target on the z=0 plane
         mouseWorld(target);
-        if (!seeded) { smooth.copy(target); seeded = true; }
+        if (!seeded && follow.visible) { smooth.copy(target); seeded = true; }
         smooth.lerp(target, CONFIG.ease);
 
         // 4. dynamic anchor: shift the whole hand so the index FINGERTIP lands on

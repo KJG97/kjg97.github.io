@@ -5,7 +5,8 @@ layout: default
 {% comment %}
   Single-page layout for jkkim-irim's personal site (local override of al_folio_core's about.liquid).
   Top: profile photo (left) + name / subtitle / bio / link buttons (right).
-  Then, on one page: Publications -> Experience -> Projects. No news, no nav tabs.
+  Then, on one page: Publications -> Experience -> Projects.
+  Styles are in assets/css/site.css; only the robot canvases are styled here.
 {% endcomment %}
 
 {% comment %}
@@ -68,7 +69,7 @@ layout: default
       {% else %}
         {% assign profile_image_class = 'img-fluid z-depth-1 rounded' %}
       {% endif %}
-      {% capture sizes %}(min-width: 576px) 240px, 60vw{% endcapture %}
+      {% capture sizes %}240px{% endcapture %}
       <div class="about-hero">
         <div class="about-hero-photo">
           {%
@@ -85,7 +86,8 @@ layout: default
               {{ site.title }}
             {% endif %}
           </h1>
-          {% if page.subtitle %}<p class="desc">{{ page.subtitle }}</p>{% endif %}
+          {% assign subtitle_parts = page.subtitle | split: ' · ' %}
+          <p class="desc">{% for part in subtitle_parts %}<span>{{ part }}</span>{% endfor %}</p>
           <div class="clearfix">{{ content }}</div>
 
           {% comment %} ----- link buttons ----- {% endcomment %}
@@ -115,31 +117,31 @@ layout: default
     {% endif %}
 
     {% comment %} ===== PUBLICATIONS ===== {% endcomment %}
-    <h2 class="section-title">Publications</h2>
+    <h2 class="section-title" id="publications">Publications</h2>
     <div class="publications">
       {% bibliography %}
     </div>
 
     {% comment %} ===== EXPERIENCE (edit in _data/experience.yml) ===== {% endcomment %}
-    <h2 class="section-title">Experience</h2>
+    <h2 class="section-title" id="experience">Experience</h2>
     {% assign experience = site.data.experience %}
     {% if experience and experience.size > 0 %}
       <div class="exp-list">
         {% for item in experience %}
           <div class="exp-item">
-            {% if item.logo %}
-              <div class="exp-logo">
-                {% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{% endif %}
-                <img src="{{ item.logo | prepend: '/assets/img/' | relative_url }}" alt="{{ item.company }} logo" loading="lazy">
-                {% if item.url %}</a>{% endif %}
-              </div>
-            {% endif %}
+            <div class="exp-logo" aria-hidden="true">
+              {% if item.logo %}
+                <img src="{{ item.logo | prepend: '/assets/img/' | relative_url }}" alt="" loading="lazy">
+              {% else %}
+                {{ item.company | slice: 0 }}
+              {% endif %}
+            </div>
             <div class="exp-body">
               <div class="exp-line">
-                <span class="exp-role">{{ item.position }}</span>{% if item.company %} · <span class="exp-org">{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.company }}</a>{% else %}{{ item.company }}{% endif %}</span>{% endif %}
-                {% if item.start_date or item.end_date %}
-                  <span class="exp-date">{{ item.start_date }}{% if item.end_date %} – {{ item.end_date }}{% endif %}</span>
-                {% endif %}
+                <span>
+                  <span class="exp-role">{{ item.position }}</span>{% if item.company %} · <span class="exp-org">{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.company }}</a>{% else %}{{ item.company }}{% endif %}</span>{% endif %}
+                </span>
+                <span class="exp-date">{{ item.start_date }}{% if item.start_date and item.end_date %} – {% endif %}{{ item.end_date }}</span>
               </div>
               {% if item.location %}<div class="exp-loc">{{ item.location }}</div>{% endif %}
               {% if item.summary %}<p class="exp-summary">{{ item.summary }}</p>{% endif %}
@@ -157,43 +159,29 @@ layout: default
     {% endif %}
 
     {% comment %} ===== PROJECTS ===== {% endcomment %}
-    <h2 class="section-title">Projects</h2>
-    <div class="projects">
-      <div class="row row-cols-1">
-        {% assign sorted_projects = site.projects | sort: 'importance' %}
-        {% for project in sorted_projects %}
-          {% include projects_horizontal.liquid %}
-        {% endfor %}
-      </div>
+    <h2 class="section-title" id="projects">Projects</h2>
+    <div class="project-grid">
+      {% assign sorted_projects = site.projects | sort: 'importance' %}
+      {% for project in sorted_projects %}
+        <a
+          class="project-card"
+          {% if project.redirect %}
+            href="{{ project.redirect }}" target="_blank" rel="noopener noreferrer"
+          {% else %}
+            href="{{ project.url | relative_url }}"
+          {% endif %}
+        >
+          {% include figure.liquid loading="lazy" path=project.img sizes="(min-width: 576px) 440px, 100vw" alt="" %}
+          <div class="project-card-body">
+            <h3>
+              {{ project.title }}
+              {%- if project.redirect %}<i class="fa-solid fa-arrow-up-right-from-square" title="Opens in a new tab"></i>{% endif -%}
+            </h3>
+            <p>{{ project.description }}</p>
+          </div>
+        </a>
+      {% endfor %}
     </div>
-
-    <script>
-      // al_folio_core's projects_horizontal.liquid renders
-      //   <a href="{% raw %}{% if project.redirect %}...{% endif %}{% endraw %}">
-      // with no target, so a `redirect:` card would navigate away from this site.
-      // Upgrade those links here rather than vendoring the theme include, which
-      // would freeze it against gem updates.
-      //
-      // A hostname check is NOT sufficient: standalone apps are hosted on this
-      // same github.io host, just under a different path. That is also why the
-      // jekyll-link-attributes plugin (enabled in _config.yml with
-      // target: _blank) leaves them alone -- it only treats a different host as
-      // external. So match by path prefix.
-      (function () {
-        var APP_PATHS = ["/allex-playground"];
-        document.querySelectorAll(".projects a[href]").forEach(function (a) {
-          var url = new URL(a.href, location.href);
-          var offSite = url.hostname !== location.hostname;
-          var isApp = APP_PATHS.some(function (p) {
-            return url.pathname.indexOf(p) === 0;
-          });
-          if (offSite || isApp) {
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-          }
-        });
-      })();
-    </script>
   </article>
 </div>
 
@@ -221,147 +209,4 @@ layout: default
   }
   /* keep page content above the walker (hand stays above at z 3000) */
   .post { position: relative; z-index: 1; }
-
-  /* ===== Claude-inspired warm palette (overrides al-folio theme vars) ===== */
-  :root {
-    --global-bg-color: #faf9f5;
-    --global-text-color: #2b2a27;
-    --global-text-color-light: #7a776e;
-    --global-theme-color: #8f6a45;
-    --global-hover-color: #8f6a45;
-    --global-hover-text-color: #ffffff;
-    --global-divider-color: rgba(60, 55, 45, 0.12);
-    --global-card-bg-color: #ffffff;
-    --global-code-bg-color: rgba(143, 106, 69, 0.08);
-    --global-highlight-color: #8f6a45;
-    --global-footer-bg-color: #2b2a27;
-    --global-footer-text-color: #e8e4da;
-    --global-footer-link-color: #ffffff;
-  }
-  html[data-theme="dark"] {
-    --global-bg-color: #22201c;
-    --global-text-color: #ece8de;
-    --global-text-color-light: #a8a499;
-    --global-theme-color: #c7a173;
-    --global-hover-color: #c7a173;
-    --global-hover-text-color: #22201c;
-    --global-divider-color: rgba(255, 255, 255, 0.12);
-    --global-card-bg-color: #2a2823;
-    --global-code-bg-color: rgba(199, 161, 115, 0.12);
-    --global-highlight-color: #c7a173;
-    --global-footer-bg-color: #191713;
-  }
-
-  /* ===== Venue badges: colored bg, text always white (light & dark) ===== */
-  /* High-specificity rule to beat gem's `.publications ... .abbr abbr { color: var(--global-card-bg-color) }`
-     which turns dark in dark mode and made badge text invisible. */
-  .publications ol.bibliography li .abbr abbr,
-  .badge {
-    color: #ffffff !important;
-  }
-  .badge.venue-iros {
-    background-color: #23406b !important; /* deep blue */
-    color: #ffffff !important;
-  }
-  .badge.venue-iccas {
-    background-color: #5b3a8e !important; /* deep purple */
-    color: #ffffff !important;
-  }
-  .badge.venue-preprint {
-    background-color: #e0a23c !important; /* amber (orange–yellow) */
-    color: #ffffff !important;
-  }
-
-  /* ===== Hide the big year group header in publications ===== */
-  .publications h2.bibliography {
-    display: none;
-  }
-
-  .about-hero {
-    display: flex;
-    align-items: flex-start;
-    gap: 2rem;
-    margin-bottom: 1.5rem;
-  }
-  .about-hero-photo {
-    flex: 0 0 auto;
-    width: 240px;
-    max-width: 40%;
-  }
-  .about-hero-text {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .about-hero-text .post-title {
-    margin-top: 0;
-    margin-bottom: 0.5rem;
-  }
-  .about-hero-text .desc {
-    margin-bottom: 1rem;
-  }
-  .about-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-top: 1rem;
-  }
-  .about-links .btn {
-    border: 1px solid var(--global-divider-color);
-  }
-  .section-title {
-    margin-top: 2.5rem;
-    padding-bottom: 0.3rem;
-    border-bottom: 1px solid var(--global-divider-color);
-  }
-  .exp-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 1rem;
-    margin-bottom: 1.4rem;
-  }
-  .exp-logo {
-    flex: 0 0 auto;
-    width: 52px;
-  }
-  .exp-logo img {
-    width: 100%;
-    height: auto;
-    border-radius: 8px;
-  }
-  .exp-body {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-  .exp-line {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 0.25rem 1rem;
-  }
-  .exp-role {
-    font-weight: 600;
-  }
-  .exp-date {
-    color: var(--global-text-color-light);
-    white-space: nowrap;
-  }
-  .exp-loc {
-    color: var(--global-text-color-light);
-    font-size: 0.9rem;
-  }
-  @media (max-width: 576px) {
-    .about-hero {
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      text-align: center;
-    }
-    .about-hero-photo {
-      width: 60%;
-      max-width: 240px;
-    }
-    .about-links {
-      justify-content: center;
-    }
-  }
 </style>

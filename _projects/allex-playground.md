@@ -5,7 +5,7 @@ description: Drive a bimanual robot's hands in the browser — real MJCF, MuJoCo
 img: assets/img/allex-playground.jpg
 importance: 0
 category: work
-redirect: https://jkkim-irim.github.io/allex-playground/
+redirect: https://jkkim-wir.github.io/allex-playground/
 related_publications: false
 ---
 
