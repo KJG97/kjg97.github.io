@@ -1,7 +1,8 @@
 ---
 layout: page
 title: Reusable Sky-Jump Robot
-description: A reusable jumping-robot concept built on Prof. Dennis Hong's Sky-Jump — 2023 Robot Idea Competition.
+award: Grand Prize, 1st of 112 teams
+description: A reusable jumping-robot concept built on Prof. Dennis Hong's Sky-Jump. 2023 Robot Utilization Idea Competition.
 img: assets/img/sky-jump-robot.jpg
 importance: 2
 category: work

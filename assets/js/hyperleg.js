@@ -3,8 +3,10 @@ import URDFLoader from 'urdf-loader';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 /* ----------------------------------------------------------------------------
- * HyperLeg bipedal robot that walks along the bottom of the viewport, following
- * the cursor's X position. Procedural gait: far from cursor → run, near → walk.
+ * HyperLeg bipedal robot that walks along the bottom of the viewport, inside the
+ * empty margin right of the page column so it never stands on text. The cursor's X
+ * picks the spot within that margin. Procedural gait: far away → run, near → walk.
+ * Hidden when the margin is too narrow, unless it is being carried.
  * Rendered BEHIND page content, pinned to the bottom edge (fixed).
  * Model: HyperLeg (WIRobotics/IRIM) — extracted from USD to URDF, Draco meshes.
  * -------------------------------------------------------------------------- */
@@ -13,6 +15,8 @@ const URDF_PATH = `${ASSET_BASE}HyperLeg.urdf`;
 
 const CONFIG = {
     scaleFrac: 0.211,    // robot height as fraction of viewport height (~10% larger than 0.192)
+    halfWidth: 0.07,    // room for a stride either side of the body, as a fraction of viewport height
+    cornerButton: 64,    // px kept clear at the right edge for the back-to-top button
     footMargin: 0.04,    // fraction of viewport height the feet sit above the very bottom (just above the footer)
     ease: 0.06,          // horizontal follow smoothing
     kSpeed: 2.2,         // world units/sec of walk speed per world unit of distance
@@ -188,12 +192,20 @@ async function initWalker(canvas) {
     });
 
     // ---- cursor tracking (x and y, NDC) ----
-    const pointer = { x: 0.9, y: 0 }; // wait at the right edge, clear of the text, until the cursor moves
+    const pointer = { x: 0.9, y: 0 }; // until the cursor moves
     window.addEventListener('pointermove', (e) => {
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
         pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
     });
-    function cursorWorldX() { return pointer.x * (viewport().vW / 2); }
+    const column = document.querySelector('.post');
+    function walkTarget() { // where to stand in the right margin; null when the robot does not fit
+        const half = CONFIG.halfWidth * window.innerHeight;
+        const min = column.getBoundingClientRect().right + half;
+        if (min + half > window.innerWidth) return null;
+        const max = Math.max(min, window.innerWidth - CONFIG.cornerButton - half);
+        const px = lerp(min, max, (pointer.x + 1) / 2);
+        return (px / window.innerWidth - 0.5) * viewport().vW;
+    }
     const _cw = new THREE.Vector3();
     function cursorWorld(out) { // unproject cursor onto the z=0 plane
         out.set(pointer.x, pointer.y, 0.5).unproject(camera);
@@ -226,7 +238,7 @@ async function initWalker(canvas) {
         document.body.style.webkitUserSelect = on ? 'none' : '';
     }
     window.addEventListener('pointerdown', (e) => {
-        if (!fitted || state !== 'walk') return;
+        if (!fitted || !mover.visible || state !== 'walk') return;
         if (hitsRobot()) {
             state = 'held'; theta = 0; omega = 0; cursorWorld(_cw); prevCurX = _cw.x;
             setNoSelect(true);
@@ -294,8 +306,10 @@ async function initWalker(canvas) {
             }
             mover.position.set(grabX, py, 0);
         } else { // 'walk'
-            const tgtX = (typeof window.__hlTargetX === 'number') ? window.__hlTargetX : cursorWorldX();
-            if (!seeded) { posX = tgtX; seeded = true; }
+            const spot = walkTarget();
+            mover.visible = spot !== null;
+            const tgtX = (typeof window.__hlTargetX === 'number') ? window.__hlTargetX : (spot ?? posX);
+            if (!seeded && spot !== null) { posX = tgtX; seeded = true; }
             const dx = tgtX - posX;
             const dist = Math.abs(dx);
             const speed = dist > CONFIG.arriveDist ? Math.min(dist * CONFIG.kSpeed, CONFIG.maxSpeed) : 0;

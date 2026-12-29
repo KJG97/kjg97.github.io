@@ -16,13 +16,13 @@ layout: default
   on the page (al-folio's ninja-keys search loads later in <body>), so this block
   sits at the top of the content. allex.js is deferred (type=module) and disables
   itself on mobile / prefers-reduced-motion. The index fingertip tracks the cursor
-  and curls while the mouse is held. Meshes are Draco-compressed .drc (~180 KB;
+  and curls while the mouse is held; the hand fades where it would cover text. Meshes are Draco-compressed .drc (~180 KB;
   decoded via DRACOLoader — CSP relaxed in _includes/head.liquid to allow its
   blob worker + WASM). Model: ALLEX by WIRobotics (right-hand subtree).
 {% endcomment %}
 {% comment %}
-  A second avatar — the HyperLeg biped — walks along the bottom of the viewport
-  following the cursor's X (run when far, walk when near), rendered BEHIND the
+  A second avatar — the HyperLeg biped — walks along the bottom of the viewport in
+  the margin right of the page column, following the cursor's X, rendered BEHIND the
   page content. Its model is extracted from HyperLeg.usd → URDF + Draco meshes.
 {% endcomment %}
 {% comment %} Warm up the CDNs (three, urdf-loader, Draco decoder) and prefetch the modules + URDFs. {% endcomment %}
@@ -93,6 +93,11 @@ layout: default
           {% comment %} ----- link buttons ----- {% endcomment %}
           {% assign s = site.data.socials %}
           <div class="about-links">
+            {% if s.email %}
+              <a class="btn btn-sm z-depth-0" href="mailto:{{ s.email }}" title="{{ s.email }}">
+                <i class="fa-solid fa-envelope"></i> Email
+              </a>
+            {% endif %}
             {% if s.github_username %}
               <a class="btn btn-sm z-depth-0" href="https://github.com/{{ s.github_username }}" target="_blank" rel="noopener" title="GitHub">
                 <i class="fa-brands fa-github"></i> GitHub
@@ -171,12 +176,14 @@ layout: default
             href="{{ project.url | relative_url }}"
           {% endif %}
         >
-          {% include figure.liquid loading="lazy" path=project.img sizes="(min-width: 576px) 440px, 100vw" alt="" %}
+          {% if forloop.first %}{% assign card_sizes = '(min-width: 768px) 540px, 100vw' %}{% else %}{% assign card_sizes = '(min-width: 576px) 440px, 100vw' %}{% endif %}
+          {% include figure.liquid loading="lazy" path=project.img sizes=card_sizes alt="" %}
           <div class="project-card-body">
             <h3>
               {{ project.title }}
               {%- if project.redirect %}<i class="fa-solid fa-arrow-up-right-from-square" title="Opens in a new tab"></i>{% endif -%}
             </h3>
+            {% if project.award %}<p class="project-award"><i class="fa-solid fa-award" aria-hidden="true"></i> {{ project.award }}</p>{% endif %}
             <p>{{ project.description }}</p>
           </div>
         </a>
@@ -196,7 +203,9 @@ layout: default
     z-index: 3000;         /* always on top (above nav/footer at z 1030) */
     pointer-events: none;  /* never blocks clicks/selection */
     opacity: 1;
+    transition: opacity 150ms ease-out;
   }
+  #robot-canvas.over-text { opacity: 0.12; }
   /* HyperLeg walker — pinned to the bottom, behind page content */
   #hyperleg-canvas {
     position: fixed;

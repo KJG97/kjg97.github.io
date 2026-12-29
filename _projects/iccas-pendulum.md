@@ -1,7 +1,8 @@
 ---
 layout: page
 title: 3-DOF Inverted Pendulum
-description: Swing-up and stabilization of a 3-DOF inverted pendulum — 2nd Koh Young AI Competition (ICCAS 2024).
+award: Bronze Award (3rd place)
+description: Swing-up and stabilization of a 3-DOF inverted pendulum. 2nd Koh Young AI Competition, ICCAS 2024.
 img: assets/img/iccas-pendulum.jpg
 importance: 1
 category: work

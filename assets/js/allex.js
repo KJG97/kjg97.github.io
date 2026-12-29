@@ -8,6 +8,7 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
  *    → a "pointing" hand.
  *  - Hold the mouse to curl the index; release to extend. The fingertip stays
  *    anchored to the cursor as it bends (the whole hand follows the point).
+ *  - Fades while it would cover text or a control (.over-text in about.liquid).
  *  - Flat, clean lighting; disabled on mobile / prefers-reduced-motion.
  * Model: ALLEX by WIRobotics (URDF trimmed to the R_Wrist_Pitch subtree).
  * -------------------------------------------------------------------------- */
@@ -27,6 +28,8 @@ const CONFIG = {
     curlSign: 1,             // flip if fingers bend the wrong way
     pressBend: 1.1,          // radians the index MCP bends while the mouse is held down
     bendEase: 0.3,           // how quickly the index bends/springs back
+    // screen area the hand covers around the cursor, as fractions of the viewport height
+    footprint: { left: 0.045, right: 0.095, top: 0.015, bottom: 0.13 },
 };
 
 const CURLED = ['Middle', 'Ring', 'Little'];
@@ -153,7 +156,36 @@ async function initHand(canvas) {
         follow.visible = true;
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
         pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+        onControl = !!e.target.closest?.('button, .btn, #back-to-top, ninja-keys');
+        coverStale = true;
     });
+    window.addEventListener('scroll', () => { coverStale = true; }, { passive: true });
+
+    // ---- fade over text ----
+    let onControl = false, coverStale = false;
+    const textRanges = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+        const node = walker.currentNode;
+        if (!node.data.trim() || node.parentElement.closest('script, style, noscript')) continue;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        // Abs/Bib panels keep their size while closed, so their text only counts when open
+        textRanges.push({ range, panel: node.parentElement.closest('.hidden') });
+    }
+    function coversText() {
+        const x = (pointer.x + 1) / 2 * window.innerWidth;
+        const y = (pointer.y + 1) / 2 * window.innerHeight;
+        const h = window.innerHeight, f = CONFIG.footprint;
+        const left = x - f.left * h, right = x + f.right * h, top = y - f.top * h, bottom = y + f.bottom * h;
+        return textRanges.some(({ range, panel }) => {
+            if (panel && !panel.classList.contains('open')) return false;
+            for (const r of range.getClientRects()) {
+                if (r.right > left && r.left < right && r.bottom > top && r.top < bottom) return true;
+            }
+            return false;
+        });
+    }
     window.addEventListener('resize', () => {
         camera.aspect = window.innerWidth / window.innerHeight;
         camera.updateProjectionMatrix();
@@ -187,6 +219,11 @@ async function initHand(canvas) {
     function animate() {
         if (!running) return;
         requestAnimationFrame(animate);
+
+        if (coverStale) {
+            coverStale = false;
+            canvas.classList.toggle('over-text', onControl || coversText());
+        }
 
         // 1. index bends toward pressBend while held, eases back to 0 on release
         let tgt = pressed ? CONFIG.pressBend : 0;

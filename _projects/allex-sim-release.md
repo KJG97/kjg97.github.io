@@ -1,7 +1,7 @@
 ---
 layout: page
 title: ALLEX Simulation Model Release
-description: "[WIRobotics] ALLEX Simulation Model Release | Real Robot and Simulation — Matched Down to the Force"
+description: "I led simulation for ALLEX, a humanoid upper body with dexterous hands: the simulation framework, nonlinear motor–joint modeling, and the sim-to-real pipeline."
 img: assets/img/allex-sim-release.jpg
 importance: -1
 category: work

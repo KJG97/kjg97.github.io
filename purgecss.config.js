@@ -23,5 +23,7 @@ module.exports = {
     // and page chrome (scroll-progress bar, ToC) bleeds through a zoomed image.
     "medium-zoom-overlay",
     "medium-zoom-image--opened",
+    // created at runtime by vanilla-back-to-top; styled in site.css
+    "back-to-top",
   ],
 };

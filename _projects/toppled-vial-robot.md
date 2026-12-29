@@ -1,7 +1,8 @@
 ---
 layout: page
 title: Toppled Vial Cylinder Removal Robot
-description: Detects and automatically removes toppled vials on a pharmaceutical vial-transfer line.
+award: 3rd place, KAR Chairman's Award
+description: Vision-guided robot that detects and removes toppled vials on a pharmaceutical transfer line. 2023 R-BIZ Challenge.
 img: assets/img/toppled-vial-robot.jpg
 importance: 3
 category: work
